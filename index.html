@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureBank - Online Banking System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(135deg, #1a3a8f 0%, #2c5aa0 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: #4cd964;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #4cd964;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 30px;
+            min-height: 70vh;
+        }
+
+        /* Panel Styles */
+        .panel {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            padding: 30px;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel-title {
+            color: #1a3a8f;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title i {
+            color: #4cd964;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #2c5aa0;
+            outline: none;
+        }
+
+        .btn {
+            background-color: #2c5aa0;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: #1a3a8f;
+        }
+
+        .btn-success {
+            background-color: #4cd964;
+        }
+
+        .btn-success:hover {
+            background-color: #3bc453;
+        }
+
+        .btn-danger {
+            background-color: #ff3b30;
+        }
+
+        .btn-danger:hover {
+            background-color: #e02c22;
+        }
+
+        .btn:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+
+        /* Dashboard */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .account-info {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #2c5aa0;
+        }
+
+        .account-info h3 {
+            color: #1a3a8f;
+            margin-bottom: 10px;
+        }
+
+        .balance-display {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .balance-label {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .balance-amount {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #1a3a8f;
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .action-card {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid #eee;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-card i {
+            font-size: 2.5rem;
+            color: #2c5aa0;
+            margin-bottom: 15px;
+        }
+
+        .transactions-list {
+            margin-top: 20px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .transaction-item:last-child {
+            border-bottom: none;
+        }
+
+        .transaction-date {
+            color: #777;
+            font-size: 0.9rem;
+        }
+
+        .transaction-amount {
+            font-weight: 600;
+        }
+
+        .transaction-deposit {
+            color: #4cd964;
+        }
+
+        .transaction-withdrawal {
+            color: #ff3b30;
+        }
+
+        /* Alert Messages */
+        .alert {
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Footer */
+        footer {
+            background-color: #1a3a8f;
+            color: white;
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 40px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .panel {
+                padding: 20px;
+            }
+            
+            .balance-amount {
+                font-size: 2.5rem;
+            }
+            
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Welcome Panel */
+        .welcome-panel {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .welcome-icon {
+            font-size: 4rem;
+            color: #2c5aa0;
+            margin-bottom: 20px;
+        }
+
+        .welcome-panel h2 {
+            color: #1a3a8f;
+            margin-bottom: 15px;
+        }
+
+        .welcome-panel p {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .api-status {
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            margin: 10px 0;
+            font-size: 0.9rem;
+        }
+
+        .api-online {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .api-offline {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-container">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <span>SecureBank</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#" onclick="showPanel('home')">Home</a>
+                <a href="#" onclick="showPanel('createAccount')">Create Account</a>
+                <a href="#" onclick="showPanel('login')">Login</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="api-status" class="api-status" style="display: none;">
+            <i class="fas fa-circle"></i> Checking API connection...
+        </div>
+
+        <div class="main-content">
+            <!-- Welcome Panel (Default) -->
+            <div class="panel active" id="home-panel">
+                <div class="welcome-panel">
+                    <div class="welcome-icon">
+                        <i class="fas fa-piggy-bank"></i>
+                    </div>
+                    <h2>Welcome to SecureBank Online</h2>
+                    <p>Manage your finances securely with our advanced online banking system. Create an account, deposit and withdraw funds, and track all your transactions in one place.</p>
+                    <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+                        <button class="btn" onclick="showPanel('createAccount')">
+                            <i class="fas fa-user-plus"></i> Create Account
+                        </button>
+                        <button class="btn btn-success" onclick="showPanel('login')">
+                            <i class="fas fa-sign-in-alt"></i> Login to Account
+                        </button>
+                    </div>
+                    <div style="margin-top: 30px; font-size: 0.9rem; color: #666;">
+                        <p><strong>Sample Accounts:</strong> 123456 (John Doe) or 789012 (Jane Smith)</p>
+                        <p><strong>Backend API:</strong> <span id="backend-url">http://localhost:5000</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Create Account Panel -->
+            <div class="panel" id="createAccount-panel">
+                <h2 class="panel-title">
+                    <i class="fas fa-user-plus"></i> Create New Account
+                </h2>
+                
+                <div class="alert" id="create-account-alert"></div>
+                
+                <form id="createAccountForm">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" class="form-control" placeholder="Enter your full name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="acc-number">Account Number *</label>
+                        <input type="text" id="acc-number" class="form-control" placeholder="Enter a unique account number" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="initial-deposit">Initial Deposit (₹)</label>
+                        <input type="number" id="initial-deposit" class="form-control" placeholder="Enter initial deposit amount" min="0" value="0" step="0.01">
+                    </div>
+                    
+                    <button type="submit" class="btn btn-success" style="width: 100%;" id="create-account-btn">
+                        <i class="fas fa-check-circle"></i> Create Account
+                    </button>
+                </form>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <p>Already have an account? <a href="#" onclick="showPanel('login')" style="color: #2c5aa0;">Login here</a></p>
+                </div>
+            </div>
+
+            <!-- Login Panel -->
+            <div class="panel" id="login-panel">
+                <h2 class="panel-title">
+                    <i class="fas fa-sign-in-alt"></i> Login to Your Account
+                </h2>
+                
+                <div class="alert" id="login-alert"></div>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="login-acc-number">Account Number *</label>
+                        <input type="text" id="login-acc-number" class="form-control" placeholder="Enter your account number" required>
+                    </div>
+                    
+                    <button type="submit" class="btn" style="width: 100%;" id="login-btn">
+                        <i class="fas fa-lock"></i> Login
+                    </button>
+                </form>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <p>Don't have an account? <a href="#" onclick="showPanel('createAccount')" style="color: #2c5aa0;">Create one here</a></p>
+                </div>
+            </div>
+
+            <!-- Dashboard Panel (After Login) -->
+            <div class="panel" id="dashboard-panel">
+                <div class="dashboard-header">
+                    <h2 class="panel-title">
+                        <i class="fas fa-tachometer-alt"></i> Account Dashboard
+                    </h2>
+                    <button class="btn btn-danger" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+                
+                <div class="alert" id="dashboard-alert"></div>
+                
+                <div class="account-info">
+                    <h3 id="account-name">Account Holder: </h3>
+                    <p id="account-number">Account Number: </p>
+                    <p id="account-created">Account Created: </p>
+                </div>
+                
+                <div class="balance-display">
+                    <div class="balance-label">Current Balance</div>
+                    <div class="balance-amount" id="current-balance">₹0</div>
+                </div>
+                
+                <div class="actions-grid">
+                    <div class="action-card" onclick="showPanel('deposit')">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <h3>Deposit</h3>
+                        <p>Add funds to your account</p>
+                    </div>
+                    
+                    <div class="action-card" onclick="showPanel('withdraw')">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <h3>Withdraw</h3>
+                        <p>Withdraw funds from your account</p>
+                    </div>
+                    
+                    <div class="action-card" onclick="loadTransactions()">
+                        <i class="fas fa-history"></i>
+                        <h3>Transactions</h3>
+                        <p>View your transaction history</p>
+                    </div>
+                    
+                    <div class="action-card" onclick="refreshBalance()">
+                        <i class="fas fa-sync-alt"></i>
+                        <h3>Refresh</h3>
+                        <p>Refresh account balance</p>
+                    </div>
+                </div>
+                
+                <!-- Transactions will be displayed here -->
+                <div id="transactions-container"></div>
+            </div>
+
+            <!-- Deposit Panel -->
+            <div class="panel" id="deposit-panel">
+                <h2 class="panel-title">
+                    <i class="fas fa-money-bill-wave"></i> Deposit Funds
+                </h2>
+                
+                <div class="alert" id="deposit-alert"></div>
+                
+                <form id="depositForm">
+                    <div class="form-group">
+                        <label for="deposit-amount">Amount to Deposit (₹) *</label>
+                        <input type="number" id="deposit-amount" class="form-control" placeholder="Enter amount to deposit" min="0.01" step="0.01" required>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button type="submit" class="btn btn-success" style="flex: 1;" id="deposit-btn">
+                            <i class="fas fa-check-circle"></i> Deposit
+                        </button>
+                        <button type="button" class="btn" style="flex: 1;" onclick="showPanel('dashboard')">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Withdraw Panel -->
+            <div class="panel" id="withdraw-panel">
+                <h2 class="panel-title">
+                    <i class="fas fa-hand-holding-usd"></i> Withdraw Funds
+                </h2>
+                
+                <div class="alert" id="withdraw-alert"></div>
+                
+                <form id="withdrawForm">
+                    <div class="form-group">
+                        <label for="withdraw-amount">Amount to Withdraw (₹) *</label>
+                        <input type="number" id="withdraw-amount" class="form-control" placeholder="Enter amount to withdraw" min="0.01" step="0.01" required>
+                    </div>
+                    
+                    <div style="display: flex; gap: 10px;">
+                        <button type="submit" class="btn btn-success" style="flex: 1;" id="withdraw-btn">
+                            <i class="fas fa-check-circle"></i> Withdraw
+                        </button>
+                        <button type="button" class="btn" style="flex: 1;" onclick="showPanel('dashboard')">
+                            <i class="fas fa-arrow-left"></i> Back to Dashboard
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 SecureBank Online. All rights reserved.</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">Banking System with Flask Backend + HTML/CSS Frontend</p>
+        </div>
+    </footer>
+
+    <script>
+        // Configuration
+        const API_BASE_URL = 'http://localhost:5000';
+        
+        // Global state
+        let currentUser = null;
+        let currentBalance = 0;
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            checkApiStatus();
+            setupEventListeners();
+        });
+
+        // Check if backend API is running
+        async function checkApiStatus() {
+            const statusDiv = document.getElementById('api-status');
+            const urlSpan = document.getElementById('backend-url');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    statusDiv.innerHTML = '<i class="fas fa-circle" style="color: #4cd964;"></i> Backend API is online';
+                    statusDiv.className = 'api-status api-online';
+                    urlSpan.textContent = API_BASE_URL;
+                } else {
+                    statusDiv.innerHTML = '<i class="fas fa-circle" style="color: #ff3b30;"></i> Backend API returned error';
+                    statusDiv.className = 'api-status api-offline';
+                }
+            } catch (error) {
+                statusDiv.innerHTML = `<i class="fas fa-circle" style="color: #ff3b30;"></i> Cannot connect to backend API at ${API_BASE_URL}`;
+                statusDiv.className = 'api-status api-offline';
+                console.error('API connection error:', error);
+            }
+            
+            statusDiv.style.display = 'block';
+            
+            // Hide status after 5 seconds
+            setTimeout(() => {
+                statusDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Setup form event listeners
+        function setupEventListeners() {
+            // Create Account Form
+            document.getElementById('createAccountForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await createAccount();
+            });
+
+            // Login Form
+            document.getElementById('loginForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await login();
+            });
+
+            // Deposit Form
+            document.getElementById('depositForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await deposit();
+            });
+
+            // Withdraw Form
+            document.getElementById('withdrawForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                await withdraw();
+            });
+        }
+
+        // Show specific panel and hide others
+        function showPanel(panelName) {
+            // Hide all panels
+            const panels = document.querySelectorAll('.panel');
+            panels.forEach(panel => {
+                panel.classList.remove('active');
+            });
+            
+            // Show the selected panel
+            const selectedPanel = document.getElementById(`${panelName}-panel`);
+            if (selectedPanel) {
+                selectedPanel.classList.add('active');
+            }
+            
+            // If showing dashboard and user is logged in, update dashboard
+            if (panelName === 'dashboard' && currentUser) {
+                refreshBalance();
+            }
+            
+            // Clear alerts when switching panels
+            clearAlerts();
+        }
+
+        // Clear all alert messages
+        function clearAlerts() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                alert.style.display = 'none';
+                alert.textContent = '';
+            });
+        }
+
+        // Show alert message
+        function showAlert(alertId, message, type) {
+            const alertDiv = document.getElementById(alertId);
+            alertDiv.textContent = message;
+            alertDiv.className = 'alert';
+            alertDiv.classList.add(type === 'success' ? 'alert-success' : 'alert-error');
+            alertDiv.style.display = 'block';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                alertDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        // Set button loading state
+        function setButtonLoading(buttonId, isLoading) {
+            const button = document.getElementById(buttonId);
+            if (!button) return;
+            
+            if (isLoading) {
+                button.disabled = true;
+                const originalHTML = button.innerHTML;
+                button.setAttribute('data-original-html', originalHTML);
+                button.innerHTML = '<div class="loading"></div> Processing...';
+            } else {
+                button.disabled = false;
+                const originalHTML = button.getAttribute('data-original-html');
+                if (originalHTML) {
+                    button.innerHTML = originalHTML;
+                }
+            }
+        }
+
+        // Create Account Function
+        async function createAccount() {
+            const name = document.getElementById('name').value;
+            const accNumber = document.getElementById('acc-number').value;
+            const initialDeposit = parseFloat(document.getElementById('initial-deposit').value) || 0;
+            
+            if (!name || !accNumber) {
+                showAlert('create-account-alert', 'Please fill in all required fields.', 'error');
+                return;
+            }
+            
+            setButtonLoading('create-account-btn', true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/create_account`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        acc_number: accNumber,
+                        initial_deposit: initialDeposit
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('create-account-alert', data.message, 'success');
+                    
+                    // Auto login after successful account creation
+                    currentUser = data.account;
+                    
+                    // Clear form
+                    document.getElementById('createAccountForm').reset();
+                    
+                    // Show dashboard after delay
+                    setTimeout(() => {
+                        showPanel('dashboard');
+                        updateDashboardInfo();
+                    }, 1500);
+                } else {
+                    showAlert('create-account-alert', data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('create-account-alert', 'Failed to connect to server. Please check if backend is running.', 'error');
+                console.error('Create account error:', error);
+            } finally {
+                setButtonLoading('create-account-btn', false);
+            }
+        }
+
+        // Login Function
+        async function login() {
+            const accNumber = document.getElementById('login-acc-number').value;
+            
+            if (!accNumber) {
+                showAlert('login-alert', 'Please enter your account number.', 'error');
+                return;
+            }
+            
+            setButtonLoading('login-btn', true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        acc_number: accNumber
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('login-alert', data.message, 'success');
+                    currentUser = data.account;
+                    
+                    // Clear form
+                    document.getElementById('loginForm').reset();
+                    
+                    // Show dashboard after delay
+                    setTimeout(() => {
+                        showPanel('dashboard');
+                        updateDashboardInfo();
+                    }, 1000);
+                } else {
+                    showAlert('login-alert', data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('login-alert', 'Failed to connect to server. Please check if backend is running.', 'error');
+                console.error('Login error:', error);
+            } finally {
+                setButtonLoading('login-btn', false);
+            }
+        }
+
+        // Deposit Function
+        async function deposit() {
+            const amount = parseFloat(document.getElementById('deposit-amount').value);
+            
+            if (!amount || amount <= 0) {
+                showAlert('deposit-alert', 'Please enter a valid amount greater than 0.', 'error');
+                return;
+            }
+            
+            if (!currentUser) {
+                showAlert('deposit-alert', 'Please login first.', 'error');
+                return;
+            }
+            
+            setButtonLoading('deposit-btn', true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/deposit`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        acc_number: currentUser.acc_number,
+                        amount: amount
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('deposit-alert', data.message, 'success');
+                    currentBalance = data.new_balance;
+                    
+                    // Clear form
+                    document.getElementById('depositForm').reset();
+                    
+                    // Update dashboard and return after delay
+                    setTimeout(() => {
+                        updateDashboardInfo();
+                        showPanel('dashboard');
+                    }, 1500);
+                } else {
+                    showAlert('deposit-alert', data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('deposit-alert', 'Failed to connect to server.', 'error');
+                console.error('Deposit error:', error);
+            } finally {
+                setButtonLoading('deposit-btn', false);
+            }
+        }
+
+        // Withdraw Function
+        async function withdraw() {
+            const amount = parseFloat(document.getElementById('withdraw-amount').value);
+            
+            if (!amount || amount <= 0) {
+                showAlert('withdraw-alert', 'Please enter a valid amount greater than 0.', 'error');
+                return;
+            }
+            
+            if (!currentUser) {
+                showAlert('withdraw-alert', 'Please login first.', 'error');
+                return;
+            }
+            
+            setButtonLoading('withdraw-btn', true);
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/withdraw`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        acc_number: currentUser.acc_number,
+                        amount: amount
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showAlert('withdraw-alert', data.message, 'success');
+                    currentBalance = data.new_balance;
+                    
+                    // Clear form
+                    document.getElementById('withdrawForm').reset();
+                    
+                    // Update dashboard and return after delay
+                    setTimeout(() => {
+                        updateDashboardInfo();
+                        showPanel('dashboard');
+                    }, 1500);
+                } else {
+                    showAlert('withdraw-alert', data.message, 'error');
+                }
+            } catch (error) {
+                showAlert('withdraw-alert', 'Failed to connect to server.', 'error');
+                console.error('Withdraw error:', error);
+            } finally {
+                setButtonLoading('withdraw-btn', false);
+            }
+        }
+
+        // Update dashboard information
+        async function updateDashboardInfo() {
+            if (!currentUser) return;
+            
+            // Update account info
+            document.getElementById('account-name').textContent = `Account Holder: ${currentUser.name}`;
+            document.getElementById('account-number').textContent = `Account Number: ${currentUser.acc_number}`;
+            
+            if (currentUser.created_at) {
+                document.getElementById('account-created').textContent = `Account Created: ${currentUser.created_at}`;
+            }
+            
+            // Load current balance
+            await refreshBalance();
+        }
+
+        // Refresh balance from server
+        async function refreshBalance() {
+            if (!currentUser) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/balance/${currentUser.acc_number}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentBalance = data.balance;
+                    document.getElementById('current-balance').textContent = `₹${currentBalance.toFixed(2)}`;
+                    
+                    // Update current user balance
+                    currentUser.balance = currentBalance;
+                }
+            } catch (error) {
+                console.error('Refresh balance error:', error);
+                showAlert('dashboard-alert', 'Failed to refresh balance.', 'error');
+            }
+        }
+
+        // Load transaction history
+        async function loadTransactions() {
+            if (!currentUser) {
+                showAlert('dashboard-alert', 'Please login first.', 'error');
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/transactions/${currentUser.acc_number}`);
+                const data = await response.json();
+                
+                const container = document.getElementById('transactions-container');
+                
+                if (data.success && data.transactions.length > 0) {
+                    let transactionsHTML = `
+                        <h3 style="margin-top: 30px; color: #1a3a8f; padding-bottom: 10px; border-bottom: 1px solid #eee;">
+                            <i class="fas fa-history"></i> Recent Transactions
+                        </h3>
+                        <div class="transactions-list">
+                    `;
+                    
+                    data.transactions.forEach(transaction => {
+                        const isDeposit = transaction.type === 'deposit';
+                        const amountClass = isDeposit ? 'transaction-deposit' : 'transaction-withdrawal';
+                        const amountSign = isDeposit ? '+' : '-';
+                        
+                        transactionsHTML += `
+                            <div class="transaction-item">
+                                <div class="transaction-details">
+                                    <div>${transaction.description}</div>
+                                    <div class="transaction-date">${transaction.timestamp}</div>
+                                </div>
+                                <div class="transaction-amount ${amountClass}">
+                                    ${amountSign}₹${transaction.amount.toFixed(2)}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    transactionsHTML += `</div>`;
+                    container.innerHTML = transactionsHTML;
+                } else {
+                    container.innerHTML = `
+                        <div class="transactions-list">
+                            <div style="text-align: center; padding: 20px; color: #777;">
+                                <i class="fas fa-history" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                                <p>No transactions yet.</p>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Load transactions error:', error);
+                showAlert('dashboard-alert', 'Failed to load transactions.', 'error');
+            }
+        }
+
+        // Logout function
+        function logout() {
+            currentUser = null;
+            currentBalance = 0;
+            showPanel('home');
+            
+            // Clear transactions container
+            document.getElementById('transactions-container').innerHTML = '';
+            
+            // Show logout message
+            showAlert('login-alert', 'You have been logged out successfully.', 'success');
+        }
+    </script>
+</body>
+</html>
